@@ -72,6 +72,37 @@ export function SmoothWheel() {
  * hover and is display:none (no layout, no animations) whenever the lens is
  * closed; the rAF loop stops as soon as the cursor has settled.
  */
+/** True when (x, y) sits on an actual character inside `within`, not just inside its box. */
+function overGlyph(x: number, y: number, within: Element): boolean {
+  type CaretDoc = Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+  };
+  const d = document as CaretDoc;
+  let node: Node | null = null;
+  let off = 0;
+  if (d.caretPositionFromPoint) {
+    const p = d.caretPositionFromPoint(x, y);
+    if (p) { node = p.offsetNode; off = p.offset; }
+  } else if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y);
+    if (r) { node = r.startContainer; off = r.startOffset; }
+  }
+  if (!node || node.nodeType !== Node.TEXT_NODE || !within.contains(node)) return false;
+  const len = (node.textContent ?? "").length;
+  const range = document.createRange();
+  const PAD = 2;
+  // the caret can land on either side of the character under the pointer
+  for (const i of [off - 1, off]) {
+    if (i < 0 || i >= len) continue;
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    for (const b of Array.from(range.getClientRects())) {
+      if (x >= b.left - PAD && x <= b.right + PAD && y >= b.top - PAD && y <= b.bottom + PAD) return true;
+    }
+  }
+  return false;
+}
+
 export function Cursor() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -119,7 +150,15 @@ export function Cursor() {
         o.getAnimations().forEach((a) => {
           const name = (a as CSSAnimation).animationName;
           const m = cs.find((b) => (b as CSSAnimation).animationName === name);
-          if (m && a.startTime !== null) m.startTime = a.startTime;
+          if (!m) return;
+          if (a.playState === "paused") {
+            // e.g. the marquee pauses on hover, or an off-screen block is gated
+            m.pause();
+            m.currentTime = a.currentTime;
+          } else if (a.startTime !== null) {
+            if (m.playState === "paused") m.play();
+            m.startTime = a.startTime;
+          }
         });
       });
     };
@@ -164,8 +203,8 @@ export function Cursor() {
         }
       }
       ring.classList.toggle("is-link", !!t && !card);
-      const txt = !t ? target.closest?.("p, h1, h2, footer span") : null;
-      const onText = !!(lens && lensIn && txt && !target.closest(".navbar"));
+      const txt = !t ? target.closest?.("p, h1, h2, footer span, .marq-wrap") : null;
+      const onText = !!(lens && lensIn && txt && !target.closest(".navbar") && overGlyph(e.clientX, e.clientY, txt));
       if (onText !== c.lens) {
         c.lens = onText;
         if (onText) {
