@@ -83,7 +83,8 @@ export function Cursor() {
     const lensIn = lens?.firstElementChild as HTMLElement | null;
     if (!root || !ring || !pill || !dot || !window.matchMedia("(pointer: fine)").matches || mq.matches) return;
 
-    root.classList.add("cur-on");
+    // cur-on (hides the native cursor, shows ours) is added on the first real
+    // pointer move, so nothing sits at the top-left corner before that.
     const lab = pill.firstElementChild as HTMLElement;
     const Z = 1.6;
     const c = {
@@ -130,8 +131,13 @@ export function Cursor() {
 
     const onMove = (e: PointerEvent) => {
       if (c.x < -50) {
+        // entering (first move, or back into the window): place, then show
         c.rx = c.dx = e.clientX;
         c.ry = c.dy = e.clientY;
+        const pos = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+        ring.style.transform = pill.style.transform = dot.style.transform = pos;
+        if (lens) lens.style.transform = pos;
+        root.classList.add("cur-on");
       }
       c.x = e.clientX;
       c.y = e.clientY;
@@ -175,9 +181,11 @@ export function Cursor() {
       ring.classList.toggle("hide", c.lens || !!c.card);
       kick();
     };
-    const onLeave = () => {
+    // pointer left the window: hide ours until it comes back
+    const onLeave = (e: MouseEvent) => {
+      if (e.relatedTarget) return;
       c.x = c.y = -100;
-      kick();
+      root.classList.remove("cur-on");
     };
 
     const loop = () => {
@@ -212,12 +220,12 @@ export function Cursor() {
     const onScroll = () => c.lens && kick();
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
+    document.addEventListener("mouseout", onLeave);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", onScroll);
-      document.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("mouseout", onLeave);
       root.classList.remove("cur-on");
       lensIn?.replaceChildren();
     };
