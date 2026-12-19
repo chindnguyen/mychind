@@ -34,8 +34,12 @@ const plexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600"],
 });
 
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chind.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Hi, I'm James 👋 — I build things for merchants, families & AI devs",
   description:
     "Chi Nguyen Dinh (James). Co-founder & Head of Product at FoxEcom — Shopify themes and apps used by 50,000+ merchants — and maker of small, careful apps.",
@@ -43,7 +47,7 @@ export const metadata: Metadata = {
     title: "Hi, I'm James — I build things for merchants, families & AI devs",
     description:
       "I build products for Shopify merchants, families and AI developers.",
-    url: "https://chind.app",
+    url: "/",
     siteName: "chind.app",
     type: "website",
   },
