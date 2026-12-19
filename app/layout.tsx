@@ -36,11 +36,11 @@ const plexSans = IBM_Plex_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chind.app"),
-  title: "James Nguyen — chind.app",
+  title: "Hi, I'm James 👋 — I build things for merchants, families & AI devs",
   description:
     "Chi Nguyen Dinh (James). Co-founder & Head of Product at FoxEcom — Shopify themes and apps used by 50,000+ merchants — and maker of small, careful apps.",
   openGraph: {
-    title: "James Nguyen — chind.app",
+    title: "Hi, I'm James — I build things for merchants, families & AI devs",
     description:
       "I build products for Shopify merchants, families and AI developers.",
     url: "https://chind.app",
