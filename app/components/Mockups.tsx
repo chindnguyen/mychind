@@ -13,12 +13,12 @@ const tile = S({ borderRadius: 12, background: "#17181C", padding: "10px 12px", 
 const txRow = S({ height: 36, padding: "0 12px", display: "flex", alignItems: "center", justifyContent: "space-between" });
 
 export function HuPhone() {
-  const balances = ["12,450,000 ₫", "12,130,000 ₫", "11,280,000 ₫", "12,450,000 ₫"];
+  const balances = ["$4,860.00", "$4,773.80", "$4,661.80", "$4,860.00"];
   const txs: [string, string][] = [
-    ["Coffee · Anna paid", "−55K"],
-    ["Groceries · Anna paid", "−320K"],
-    ["Electricity · James paid", "−850K"],
-    ["Coffee · Anna paid", "−55K"],
+    ["Coffee · Anna paid", "−$5.50"],
+    ["Groceries · Anna paid", "−$86.20"],
+    ["Electricity · James paid", "−$112.00"],
+    ["Coffee · Anna paid", "−$5.50"],
   ];
   return (
     <div aria-hidden="true" style={{ height: 380, background: "#1F2247", display: "flex", alignItems: "flex-start", justifyContent: "center", paddingTop: 32, overflow: "hidden" }}>
@@ -46,8 +46,8 @@ export function HuPhone() {
             </span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
-            <div style={tile}>Shared fund<div style={{ color: "#F2F1EC", fontSize: 13, paddingTop: 2 }}>8.2M</div></div>
-            <div style={tile}>My jar<div style={{ color: "#F2F1EC", fontSize: 13, paddingTop: 2 }}>4.25M</div></div>
+            <div style={tile}>Shared fund<div style={{ color: "#F2F1EC", fontSize: 13, paddingTop: 2 }}>$3,240</div></div>
+            <div style={tile}>My jar<div style={{ color: "#F2F1EC", fontSize: 13, paddingTop: 2 }}>$1,620</div></div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, color: "#A9B1FF", padding: "2px 2px 0" }}>
             <span className="blink" style={{ width: 6, height: 6, borderRadius: "50%", background: "#A9B1FF" }} />
