@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Fragment } from "react";
 import { PointerFX, Stats } from "./components/Interactive";
+import { Cursor, NavScroll, SmoothWheel } from "./components/Effects";
 import { HuPhone, SweeperWindow } from "./components/Mockups";
 
 const UTM = "utm_source=chind.app&utm_medium=referral&utm_campaign=portfolio";
@@ -14,16 +15,18 @@ const MARQUEE: { name: string; outline?: boolean }[] = [
   { name: "Hyper" },
   { name: "Sleek", outline: true },
   { name: "XFunnel" },
-  { name: "Hũ" },
-  { name: "agent/sweeper", outline: true },
+  { name: "Hũ", outline: true },
+  { name: "agent/sweeper" },
+  { name: "Zest", outline: true },
 ];
 
-const APPS = [
-  { name: "Foxify", href: "https://apps.shopify.com/foxify-builder", desc: "AI page builder for landing, blog, promo, loyalty and affiliate pages in the store's own style." },
-  { name: "FoxKit", href: "https://apps.shopify.com/foxkit", desc: "Bundles, upsells, cross-sells and shipping goals that lift average order value." },
-  { name: "XFlow", href: "https://foxecom.com/pages/foxecom-ecosystem", desc: "Back-in-stock automation with unlimited follow-up emails." },
-  { name: "XFunnel", href: "https://apps.shopify.com/xfunnel-bundles-upsells", isNew: true, desc: "Bundles, volume discounts and upsell offers, each set of products run as its own funnel, with added revenue tracked per offer." },
-  { name: "Snapty", href: "https://apps.shopify.com/snapty-theme-backup-restore", isNew: true, desc: "Theme updates and backups: every theme change recorded, any file put back, customizations carried to the new version." },
+type App = { name: string; href: string; desc: string; isNew?: boolean; bub: string; bc: string; bn: string; bd: string; bdl: string };
+const APPS: App[] = [
+  { name: "Foxify", href: "https://apps.shopify.com/foxify-builder", bub: "tl", bc: "#FF7A3D", bn: "bubA", bd: "23s", bdl: "-4s", desc: "AI page builder for landing, blog, promo, loyalty and affiliate pages in the store's own style." },
+  { name: "FoxKit", href: "https://apps.shopify.com/foxkit", bub: "br", bc: "#8B7CFF", bn: "bubB", bd: "27s", bdl: "-11s", desc: "Bundles, upsells, cross-sells and shipping goals that lift average order value." },
+  { name: "XFlow", href: "https://apps.shopify.com/xflow-back-in-stock-preorder-backorder", bub: "tr", bc: "#3DD6C4", bn: "bubB", bd: "21s", bdl: "-7s", desc: "Back-in-stock automation with unlimited follow-up emails." },
+  { name: "XFunnel", href: "https://apps.shopify.com/xfunnel-bundles-upsells", isNew: true, bub: "bl", bc: "#F0449A", bn: "bubA", bd: "29s", bdl: "-17s", desc: "Bundles, volume discounts and upsell offers, each set of products run as its own funnel, with added revenue tracked per offer." },
+  { name: "Snapty", href: "https://apps.shopify.com/snapty-theme-backup-restore", isNew: true, bub: "tr", bc: "#5C8DFF", bn: "bubA", bd: "25s", bdl: "-2s", desc: "Theme updates and backups: every theme change recorded, any file put back, customizations carried to the new version." },
 ];
 
 const THEMES = [
@@ -51,12 +54,14 @@ function MarqueeRun() {
 
 export default function Home() {
   return (
-    <div className="root">
+    <div className="root" data-root="">
       <PointerFX />
+      <NavScroll />
+      <SmoothWheel />
       <div className="dots" aria-hidden="true" />
 
-      <div className="wrap">
-        <nav className="nav" aria-label="Main">
+      <div className="navbar">
+        <nav className="navin" aria-label="Main">
           <a href="#top" className="logo">
             chind<span className="blink" style={{ color: "var(--acc)" }}>.</span>app
           </a>
@@ -66,11 +71,14 @@ export default function Home() {
             <a href="#contact">Contact</a>
           </div>
         </nav>
+      </div>
+
+      <div className="wrap">
 
         <header id="top" className="hero">
           <div className="eyebrow rise">
             <span className="live-dot blink" />
-            Co-founder &amp; Head of Product · FoxEcom
+            Building FoxEcom by day, dad of two in the evening. Product nerd, always.
           </div>
           <h1 className="h1">
             <span className="line"><span className="lin" style={{ animationDelay: ".1s" }}>Hi, I&apos;m James.</span></span>
@@ -78,10 +86,10 @@ export default function Home() {
             <span className="rot-line">
               <span className="lin" style={{ display: "block", animationDelay: ".34s" }}>
                 <span className="rot">
-                  <span>Shopify merchants.</span>
-                  <span>families.</span>
-                  <span>AI developers.</span>
-                  <span aria-hidden="true">Shopify merchants.</span>
+                  <span style={{ color: "#95BF47" }}>Shopify merchants.</span>
+                  <span style={{ color: "#7C88FF" }}>families.</span>
+                  <span style={{ color: "#F5A524" }}>AI developers.</span>
+                  <span aria-hidden="true" style={{ color: "#95BF47" }}>Shopify merchants.</span>
                 </span>
               </span>
             </span>
@@ -126,7 +134,15 @@ export default function Home() {
             <span className="label">APPS</span>
             <div className="apps">
               {APPS.map((a) => (
-                <a key={a.name} className="card reveal app-card" href={u(a.href)} target="_blank" rel="noopener">
+                <a
+                  key={a.name}
+                  data-cursor="Explore app ↗"
+                  className={`card reveal app-card bub ${a.bub}`}
+                  href={u(a.href)}
+                  target="_blank"
+                  rel="noopener"
+                  style={{ "--bc": a.bc, "--bn": a.bn, "--bd": a.bd, "--bdl": a.bdl } as CSSProperties}
+                >
                   <div className="top">
                     <span className="name">{a.name}</span>
                     {a.isNew && <span className="badge-new">New</span>}
@@ -141,7 +157,7 @@ export default function Home() {
             <span className="label">THEMES</span>
             <div className="themes">
               {THEMES.map((t) => (
-                <a key={t.name} className="card reveal theme-card" href={u(`https://themes.shopify.com/themes/${t.name.toLowerCase()}`)} target="_blank" rel="noopener">
+                <a key={t.name} data-cursor="Preview ↗" className="card reveal theme-card" href={u(`https://themes.shopify.com/themes/${t.name.toLowerCase()}`)} target="_blank" rel="noopener">
                   <span className="name">{t.name}</span>
                   <span className="sub">{t.sub}</span>
                 </a>
@@ -158,7 +174,7 @@ export default function Home() {
           </div>
 
           <div className="side-grid">
-            <a className="card glow reveal side-card" href={u("https://humoney.app/en")} target="_blank" rel="noopener" style={{ "--acc": "#6E7BFF" } as CSSProperties}>
+            <a data-cursor="Get Hũ ↗" className="card glow reveal side-card" href={u("https://humoney.app/en")} target="_blank" rel="noopener" style={{ "--acc": "#6E7BFF" } as CSSProperties}>
               <HuPhone />
               <div className="side-body">
                 <div className="top">
@@ -170,7 +186,7 @@ export default function Home() {
               </div>
             </a>
 
-            <a className="card glow reveal side-card" href={u("https://sweeper.chind.app")} target="_blank" rel="noopener" style={{ "--acc": "#F5A524" } as CSSProperties}>
+            <a data-cursor="Download ↗" className="card glow reveal side-card" href={u("https://sweeper.chind.app")} target="_blank" rel="noopener" style={{ "--acc": "#F5A524" } as CSSProperties}>
               <SweeperWindow />
               <div className="side-body">
                 <div className="top">
@@ -207,6 +223,7 @@ export default function Home() {
           <span>chind.app</span>
         </footer>
       </div>
+      <Cursor />
     </div>
   );
 }
