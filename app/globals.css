@@ -46,7 +46,7 @@ a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .h1 .grey { color: var(--dim); }
 .h1 .rot-line { display: block; height: 1.14em; overflow: hidden; color: var(--acc); }
 .h1 .rot { display: flex; flex-direction: column; }
-.h1 .rot > span { height: 1.14em; line-height: 1.14em; }
+.h1 .rot > span { height: 1.14em; line-height: 1.14em; white-space: nowrap; }
 .lede { margin: 0; font-size: 19px; line-height: 1.6; color: #b9b9c2; max-width: 640px; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; }
 .btn, .pill { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line2); }
@@ -181,6 +181,10 @@ a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 
 @media (max-width: 600px) {
   .hero { padding: 64px 0 64px; }
+  .h1 { font-size: min(44px, 9.2vw); }
+  .lede { font-size: 17px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat b { font-size: 36px; }
   .h2 { font-size: 34px; }
   .contact { padding: 112px 0 88px; }
 }
