@@ -67,6 +67,10 @@ export function SmoothWheel() {
  * Custom cursor: a difference-blended dot + trailing ring, a labelled pill over
  * cards (label from data-cursor), and a 1.6x magnifier lens over body text.
  * Only for fine pointers and when reduced motion is off.
+ *
+ * Performance: the lens copy of the page is built lazily on the first text
+ * hover and is display:none (no layout, no animations) whenever the lens is
+ * closed; the rAF loop stops as soon as the cursor has settled.
  */
 export function Cursor() {
   useEffect(() => {
@@ -85,35 +89,44 @@ export function Cursor() {
     const c = {
       x: -100, y: -100, rx: -100, ry: -100, dx: -100, dy: -100, sv: 0,
       card: null as HTMLElement | null,
-      lens: undefined as boolean | undefined,
+      lens: false,
     };
 
-    // Build the magnified copy once the entrance animations have settled.
-    const lensTimer = window.setTimeout(() => {
-      if (!lensIn) return;
+    // [original element, clone element] pairs that carry CSS animations
+    let pairs: [Element, Element][] = [];
+    let built = false;
+    const buildLens = () => {
+      if (built || !lensIn) return;
+      built = true;
       const clone = root.cloneNode(true) as HTMLElement;
       clone.removeAttribute("data-root");
       clone.classList.remove("cur-on");
       clone.classList.add("lens-clone");
       clone.style.width = `${root.offsetWidth}px`;
-      lensIn.appendChild(clone);
-      // keep looping animations (rotating words, mockups, marquee) in step
-      const oa = root.querySelectorAll("*");
-      const ca = clone.querySelectorAll("*");
-      for (let i = 0; i < oa.length && i < ca.length; i++) {
-        const os = oa[i].getAnimations?.() ?? [];
-        if (!os.length) continue;
-        const cs = ca[i].getAnimations();
-        os.forEach((a) => {
-          const name = (a as CSSAnimation).animationName;
-          const m = cs.find((b) => (b as CSSAnimation).animationName === name);
-          if (m && a.startTime !== null && a.timeline === document.timeline) m.startTime = a.startTime;
-        });
-      }
       clone.querySelectorAll(".cur-lens,.cur-ring,.cur-pill,.cur-dot,.dots").forEach((n) => n.remove());
       clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
       clone.querySelectorAll("a,button").forEach((n) => n.setAttribute("tabindex", "-1"));
-    }, 1800);
+      lensIn.appendChild(clone);
+      const oa = root.querySelectorAll(".rot, .marq, .blink, [class*='sw-']");
+      const ca = clone.querySelectorAll(".rot, .marq, .blink, [class*='sw-']");
+      pairs = Array.from(oa, (o, i) => [o, ca[i]] as [Element, Element]).filter(([, cl]) => cl);
+    };
+    // keep looping animations in the lens in step with the page
+    const syncLens = () => {
+      pairs.forEach(([o, cl]) => {
+        const cs = cl.getAnimations();
+        o.getAnimations().forEach((a) => {
+          const name = (a as CSSAnimation).animationName;
+          const m = cs.find((b) => (b as CSSAnimation).animationName === name);
+          if (m && a.startTime !== null) m.startTime = a.startTime;
+        });
+      });
+    };
+
+    let raf = 0;
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
 
     const onMove = (e: PointerEvent) => {
       if (c.x < -50) {
@@ -137,31 +150,38 @@ export function Cursor() {
           lab.textContent = card.getAttribute("data-cursor") || "Open ↗";
           pill.style.width = `${lab.scrollWidth + 44}px`;
           pill.classList.add("on");
-          ring.classList.add("hide");
           dot.classList.add("on-card");
         } else {
           pill.style.width = "34px";
           pill.classList.remove("on");
-          ring.classList.remove("hide");
           dot.classList.remove("on-card");
         }
       }
       ring.classList.toggle("is-link", !!t && !card);
       const txt = !t ? target.closest?.("p, h1, h2, footer span") : null;
-      const onText = !!(lens && lensIn?.firstChild && txt && !target.closest(".navbar"));
+      const onText = !!(lens && lensIn && txt && !target.closest(".navbar"));
       if (onText !== c.lens) {
         c.lens = onText;
+        if (onText) {
+          buildLens();
+          lensIn?.classList.remove("idle");
+          syncLens();
+        } else {
+          lensIn?.classList.add("idle");
+        }
         lens?.classList.toggle("on", onText);
-        ring.classList.toggle("hide", onText || !!c.card);
         dot.classList.toggle("in-lens", onText);
       }
+      ring.classList.toggle("hide", c.lens || !!c.card);
+      kick();
     };
     const onLeave = () => {
       c.x = c.y = -100;
+      kick();
     };
 
-    let raf = 0;
     const loop = () => {
+      raf = 0;
       const px = c.rx, py = c.ry;
       c.rx += (c.x - c.rx) * 0.16;
       c.ry += (c.y - c.ry) * 0.16;
@@ -171,28 +191,32 @@ export function Cursor() {
       const vx = c.rx - px, vy = c.ry - py;
       c.sv += (Math.min(Math.hypot(vx, vy) / 40, 0.22) - c.sv) * 0.2;
       const ang = (Math.atan2(vy, vx) * 180) / Math.PI;
-      const pos = `translate(${c.rx}px,${c.ry}px)`;
+      const pos = `translate3d(${c.rx}px,${c.ry}px,0)`;
       ring.style.transform = `${pos} rotate(${ang}deg) scale(${1 + c.sv},${1 - c.sv * 0.6})`;
       pill.style.transform = pos;
-      if (lens && lensIn && c.lens !== undefined) {
+      if (c.lens && lens && lensIn?.firstChild) {
         lens.style.transform = pos;
-        if (lensIn.firstChild) {
-          const L = lens.offsetWidth / 2;
-          const rr = root.getBoundingClientRect();
-          lensIn.style.transform = `translate(${L - (c.rx - rr.left) * Z}px,${L - (c.ry - rr.top) * Z}px) scale(${Z})`;
-        }
+        const L = lens.offsetWidth / 2;
+        const rr = root.getBoundingClientRect();
+        lensIn.style.transform = `translate3d(${L - (c.rx - rr.left) * Z}px,${L - (c.ry - rr.top) * Z}px,0) scale(${Z})`;
       }
-      dot.style.transform = `translate(${c.dx}px,${c.dy}px)`;
-      raf = requestAnimationFrame(loop);
+      dot.style.transform = `translate3d(${c.dx}px,${c.dy}px,0)`;
+      // keep going only while something is still moving
+      const moving =
+        Math.abs(c.x - c.rx) > 0.1 || Math.abs(c.y - c.ry) > 0.1 ||
+        Math.abs(tx - c.dx) > 0.1 || Math.abs(ty - c.dy) > 0.1 || c.sv > 0.002;
+      if (moving) raf = requestAnimationFrame(loop);
     };
 
+    // the lens follows the page while scrolling with a still mouse
+    const onScroll = () => c.lens && kick();
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("pointerleave", onLeave);
-    raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(lensTimer);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("pointerleave", onLeave);
       root.classList.remove("cur-on");
       lensIn?.replaceChildren();
@@ -201,7 +225,7 @@ export function Cursor() {
 
   return (
     <>
-      <div className="cur-lens" aria-hidden="true"><div className="cur-lens-in" /></div>
+      <div className="cur-lens" aria-hidden="true"><div className="cur-lens-in idle" /></div>
       <div className="cur-ring" aria-hidden="true" />
       <div className="cur-pill" aria-hidden="true"><span>Open ↗</span></div>
       <div className="cur-dot" aria-hidden="true" />

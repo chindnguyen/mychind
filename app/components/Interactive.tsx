@@ -2,37 +2,67 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Tracks the pointer to drive the dotted-grid spotlight and per-card glow. */
+/**
+ * Drives the dotted-grid spotlight and the per-card glow.
+ * Cheap by design: the dot layer is viewport-fixed (so its mask only repaints
+ * a viewport-sized area), and only cards currently near the viewport are
+ * measured, at most once per frame.
+ */
 export function PointerFX() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const dots = document.querySelector<HTMLElement>(".dots");
+    const near = new Set<HTMLElement>();
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => (e.isIntersecting ? near.add(e.target as HTMLElement) : near.delete(e.target as HTMLElement))),
+      { rootMargin: "200px" },
+    );
+    document.querySelectorAll<HTMLElement>(".card").forEach((c) => io.observe(c));
+
     let raf = 0;
-    let last: PointerEvent | null = null;
+    let x = 0;
+    let y = 0;
     const apply = () => {
       raf = 0;
-      if (!last || mq.matches) return;
-      const e = last;
-      const d = document.querySelector<HTMLElement>(".dots");
-      if (d) {
-        const r = d.getBoundingClientRect();
-        d.style.setProperty("--hx", `${e.clientX - r.left}px`);
-        d.style.setProperty("--hy", `${e.clientY - r.top}px`);
+      if (mq.matches) return;
+      if (dots) {
+        dots.style.setProperty("--hx", `${x}px`);
+        dots.style.setProperty("--hy", `${y}px`);
       }
-      document.querySelectorAll<HTMLElement>(".card").forEach((c) => {
+      near.forEach((c) => {
         const r = c.getBoundingClientRect();
-        c.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        c.style.setProperty("--my", `${e.clientY - r.top}px`);
+        c.style.setProperty("--mx", `${x - r.left}px`);
+        c.style.setProperty("--my", `${y - r.top}px`);
       });
     };
     const onMove = (e: PointerEvent) => {
-      last = e;
+      x = e.clientX;
+      y = e.clientY;
       if (!raf) raf = requestAnimationFrame(apply);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
+      io.disconnect();
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
     };
+  }, []);
+  return null;
+}
+
+/**
+ * Pauses infinite CSS animations (marquee, spinning borders, blobs, mockups)
+ * inside any [data-anim] block that is off screen.
+ */
+export function AnimGate() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.target.classList.toggle("anim-off", !e.isIntersecting)),
+      { rootMargin: "100px" },
+    );
+    document.querySelectorAll("[data-anim]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
   }, []);
   return null;
 }

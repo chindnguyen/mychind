@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Fragment } from "react";
-import { PointerFX, Stats } from "./components/Interactive";
+import { AnimGate, PointerFX, Stats } from "./components/Interactive";
 import { Cursor, NavScroll, SmoothWheel } from "./components/Effects";
 import { HuPhone, SweeperWindow } from "./components/Mockups";
 
@@ -56,6 +56,7 @@ export default function Home() {
   return (
     <div className="root" data-root="">
       <PointerFX />
+      <AnimGate />
       <NavScroll />
       <SmoothWheel />
       <div className="dots" aria-hidden="true" />
@@ -75,7 +76,7 @@ export default function Home() {
 
       <div className="wrap">
 
-        <header id="top" className="hero">
+        <header id="top" className="hero" data-anim="">
           <div className="eyebrow rise">
             <span className="live-dot blink" />
             Building FoxEcom by day, dad of two in the evening. Product nerd, always.
@@ -108,7 +109,7 @@ export default function Home() {
         </header>
       </div>
 
-      <div className="marq-wrap" aria-hidden="true">
+      <div className="marq-wrap" aria-hidden="true" data-anim="">
         <div className="marq">
           <MarqueeRun />
           <MarqueeRun />
@@ -132,7 +133,7 @@ export default function Home() {
 
           <div className="group">
             <span className="label">APPS</span>
-            <div className="apps">
+            <div className="apps" data-anim="">
               {APPS.map((a) => (
                 <a
                   key={a.name}
@@ -155,7 +156,7 @@ export default function Home() {
 
           <div className="group">
             <span className="label">THEMES</span>
-            <div className="themes">
+            <div className="themes" data-anim="">
               {THEMES.map((t) => (
                 <a key={t.name} data-cursor="Preview ↗" className="card reveal theme-card" href={u(`https://themes.shopify.com/themes/${t.name.toLowerCase()}`)} target="_blank" rel="noopener">
                   <span className="name">{t.name}</span>
@@ -173,7 +174,7 @@ export default function Home() {
             <p className="sec-p">Private by default, no accounts, no tracking. Each one solves a problem I ran into myself.</p>
           </div>
 
-          <div className="side-grid">
+          <div className="side-grid" data-anim="">
             <a data-cursor="Get Hũ ↗" className="card glow reveal side-card" href={u("https://humoney.app/en")} target="_blank" rel="noopener" style={{ "--acc": "#6E7BFF" } as CSSProperties}>
               <HuPhone />
               <div className="side-body">

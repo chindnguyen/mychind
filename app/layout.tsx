@@ -11,7 +11,7 @@ import "./globals.css";
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600"],
 });
 const inter = Inter({
   variable: "--font-sans",
