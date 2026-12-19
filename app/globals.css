@@ -153,7 +153,7 @@ a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .side-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
 .side-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 24px; background-color: var(--card); overflow: hidden; }
 .side-body { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
-.side-body .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.side-body .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
 .side-body .name { font-family: var(--display); font-size: 28px; font-weight: 600; }
 .side-body p { margin: 0; font-size: 16px; line-height: 1.55; color: #b9b9c2; }
 .side-body .link { font-size: 14px; color: var(--acc); }
