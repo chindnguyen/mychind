@@ -1,23 +1,24 @@
 import type { CSSProperties } from "react";
 import { Fragment } from "react";
 import { AnimGate, PointerFX, Stats } from "./components/Interactive";
-import { Cursor, NavScroll, SmoothWheel } from "./components/Effects";
+import { Cursor, MarqueePreview, NavScroll, SmoothWheel } from "./components/Effects";
 import { HuPhone, SweeperWindow } from "./components/Mockups";
 
 const UTM = "utm_source=chind.app&utm_medium=referral&utm_campaign=portfolio";
 const u = (url: string) => `${url}${url.includes("?") ? "&" : "?"}${UTM}`;
 
-const MARQUEE: { name: string; outline?: boolean }[] = [
-  { name: "Snapty" },
-  { name: "Foxify", outline: true },
-  { name: "FoxKit" },
-  { name: "XFlow", outline: true },
-  { name: "Hyper" },
-  { name: "Sleek", outline: true },
-  { name: "XFunnel" },
-  { name: "Hũ", outline: true },
-  { name: "agent/sweeper" },
-  { name: "Zest", outline: true },
+// each marquee word links to its card further down the page
+const MARQUEE: { name: string; to: string; kind: string; outline?: boolean }[] = [
+  { name: "Snapty", to: "app-snapty", kind: "Shopify app" },
+  { name: "Foxify", to: "app-foxify", kind: "Shopify app", outline: true },
+  { name: "FoxKit", to: "app-foxkit", kind: "Shopify app" },
+  { name: "XFlow", to: "app-xflow", kind: "Shopify app", outline: true },
+  { name: "Hyper", to: "theme-hyper", kind: "Shopify theme" },
+  { name: "Sleek", to: "theme-sleek", kind: "Shopify theme", outline: true },
+  { name: "XFunnel", to: "app-xfunnel", kind: "Shopify app" },
+  { name: "Hũ", to: "side-hu", kind: "iOS app · after work", outline: true },
+  { name: "agent/sweeper", to: "side-sweeper", kind: "macOS app · after work" },
+  { name: "Zest", to: "theme-zest", kind: "Shopify theme", outline: true },
 ];
 
 type App = { name: string; href: string; desc: string; isNew?: boolean; bub: string; bc: string; bn: string; bd: string; bdl: string };
@@ -59,7 +60,9 @@ function MarqueeRun() {
     <>
       {MARQUEE.map((m) => (
         <Fragment key={m.name}>
-          <span className={m.outline ? "outline" : undefined}>{m.name}</span>
+          <a href={`#${m.to}`} tabIndex={-1} data-prev={m.to} data-kind={m.kind} className={m.outline ? "outline" : undefined}>
+            {m.name}
+          </a>
           <span className="sep" />
         </Fragment>
       ))}
@@ -74,6 +77,7 @@ export default function Home() {
       <AnimGate />
       <NavScroll />
       <SmoothWheel />
+      <MarqueePreview />
       <div className="dots" aria-hidden="true" />
 
       <div className="navbar">
@@ -93,7 +97,9 @@ export default function Home() {
 
         <header id="top" className="hero" data-anim="">
           <div className="eyebrow rise">
-            Building FoxEcom by day, dad of two in the evening. Product nerd, always.
+            <span>
+              Building <b>FoxEcom</b> by day, <b>dad of two</b> in the evening. Product nerd, always.
+            </span>
           </div>
           <h1 className="h1">
             <span className="line"><span className="lin" style={{ animationDelay: ".1s" }}>Hey, I&apos;m James.</span></span>
@@ -154,6 +160,7 @@ export default function Home() {
               {APPS.map((a) => (
                 <a
                   key={a.name}
+                  id={`app-${a.name.toLowerCase()}`}
                   data-cursor="Explore app ↗"
                   className={`card reveal app-card bub ${a.bub}`}
                   href={u(a.href)}
@@ -175,7 +182,7 @@ export default function Home() {
             <span className="label">THEMES</span>
             <div className="themes" data-anim="">
               {THEMES.map((t) => (
-                <a key={t.name} data-cursor="Preview ↗" className="card reveal theme-card" href={u(`https://themes.shopify.com/themes/${t.name.toLowerCase()}`)} target="_blank" rel="noopener">
+                <a key={t.name} id={`theme-${t.name.toLowerCase()}`} data-cursor="Preview ↗" className="card reveal theme-card" href={u(`https://themes.shopify.com/themes/${t.name.toLowerCase()}`)} target="_blank" rel="noopener">
                   <span className="name">{t.name}</span>
                   <span className="sub">{t.sub}</span>
                 </a>
@@ -192,7 +199,7 @@ export default function Home() {
           </div>
 
           <div className="side-grid" data-anim="">
-            <a data-cursor="Get Hũ ↗" className="card glow reveal side-card" href={u("https://humoney.app/en")} target="_blank" rel="noopener" style={{ "--acc": "#6E7BFF" } as CSSProperties}>
+            <a id="side-hu" data-cursor="Get Hũ ↗" className="card glow reveal side-card" href={u("https://humoney.app/en")} target="_blank" rel="noopener" style={{ "--acc": "#6E7BFF" } as CSSProperties}>
               <HuPhone />
               <div className="side-body">
                 <div className="top">
@@ -204,7 +211,7 @@ export default function Home() {
               </div>
             </a>
 
-            <a data-cursor="Download ↗" className="card glow reveal side-card" href={u("https://sweeper.chind.app")} target="_blank" rel="noopener" style={{ "--acc": "#F5A524" } as CSSProperties}>
+            <a id="side-sweeper" data-cursor="Download ↗" className="card glow reveal side-card" href={u("https://sweeper.chind.app")} target="_blank" rel="noopener" style={{ "--acc": "#F5A524" } as CSSProperties}>
               <SweeperWindow />
               <div className="side-body">
                 <div className="top">

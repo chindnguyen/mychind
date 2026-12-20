@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 /** Navbar turns into a compact glass pill once the page scrolls. */
 export function NavScroll() {
@@ -135,7 +135,7 @@ export function Cursor() {
       clone.classList.remove("cur-on");
       clone.classList.add("lens-clone");
       clone.style.width = `${root.offsetWidth}px`;
-      clone.querySelectorAll(".cur-lens,.cur-ring,.cur-pill,.cur-dot,.dots").forEach((n) => n.remove());
+      clone.querySelectorAll(".cur-lens,.cur-ring,.cur-pill,.cur-dot,.dots,.mq-prev").forEach((n) => n.remove());
       clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
       clone.querySelectorAll("a,button").forEach((n) => n.setAttribute("tabindex", "-1"));
       lensIn.appendChild(clone);
@@ -203,7 +203,7 @@ export function Cursor() {
         }
       }
       ring.classList.toggle("is-link", !!t && !card);
-      const txt = !t ? target.closest?.("p, h1, h2, footer span, .marq-wrap") : null;
+      const txt = !t ? target.closest?.("p, h1, h2, footer span") : null;
       const onText = !!(lens && lensIn && txt && !target.closest(".navbar") && overGlyph(e.clientX, e.clientY, txt));
       if (onText !== c.lens) {
         c.lens = onText;
@@ -277,5 +277,135 @@ export function Cursor() {
       <div className="cur-pill" aria-hidden="true"><span>Open ↗</span></div>
       <div className="cur-dot" aria-hidden="true" />
     </>
+  );
+}
+
+/**
+ * Marquee words link to their cards. With a mouse, hovering a word shows a
+ * floating preview (a scaled copy of the card); clicking, or tapping on touch,
+ * scrolls to the card and briefly lights it up.
+ */
+export function MarqueePreview() {
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrap = document.querySelector<HTMLElement>(".marq-wrap");
+    const el = box.current;
+    if (!wrap || !el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const stage = el.querySelector<HTMLElement>(".mq-stage")!;
+    const kind = el.querySelector<HTMLElement>(".mq-kind")!;
+    const W = 300;
+    const accOf = (n: Element) => {
+      const cs = getComputedStyle(n);
+      return cs.getPropertyValue("--bc").trim() || cs.getPropertyValue("--acc").trim();
+    };
+
+    // scaled copies of the cards, built on first hover
+    const cache = new Map<string, HTMLElement>();
+    const build = (id: string) => {
+      const hit = cache.get(id);
+      if (hit) return hit;
+      const card = document.getElementById(id);
+      if (!card) return null;
+      const copy = card.cloneNode(true) as HTMLElement;
+      copy.removeAttribute("id");
+      copy.removeAttribute("href");
+      copy.classList.remove("reveal");
+      copy.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+      // shrink wide cards to W; narrow ones (themes) stay at their own size
+      const k = Math.min(1, W / card.offsetWidth);
+      Object.assign(copy.style, { width: `${card.offsetWidth}px`, transform: `scale(${k})`, transformOrigin: "0 0", margin: "0" });
+      const frame = document.createElement("div");
+      frame.style.width = `${Math.round(card.offsetWidth * k)}px`;
+      frame.style.height = `${Math.round(card.offsetHeight * k)}px`;
+      frame.appendChild(copy);
+      cache.set(id, frame);
+      return frame;
+    };
+
+    let cur: string | null = null;
+    const pos = { x: 0, y: 0 };
+    let raf = 0;
+    const place = () => {
+      raf = 0;
+      const w = el.offsetWidth, h = el.offsetHeight;
+      let x = pos.x + 28, y = pos.y - h - 28;
+      if (y < 12) y = pos.y + 36;
+      if (x + w > window.innerWidth - 12) x = pos.x - w - 28;
+      el.style.transform = `translate3d(${Math.max(12, x)}px,${y}px,0)`;
+    };
+    const hide = () => {
+      if (!cur) return;
+      cur = null;
+      el.classList.remove("on");
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pos.x = e.clientX;
+      pos.y = e.clientY;
+      const a = (e.target as Element).closest<HTMLElement>("a[data-prev]");
+      if (!a) return hide();
+      const id = a.dataset.prev!;
+      if (id !== cur) {
+        const frame = build(id);
+        if (!frame) return hide();
+        cur = id;
+        stage.replaceChildren(frame);
+        kind.textContent = a.dataset.kind ?? "";
+        const acc = accOf(document.getElementById(id)!);
+        if (acc) el.style.setProperty("--acc", acc);
+        el.classList.add("on");
+      }
+      if (!raf) raf = requestAnimationFrame(place);
+    };
+
+    let t1 = 0, t2 = 0;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element).closest<HTMLElement>("a[data-prev]");
+      const card = a && document.getElementById(a.dataset.prev!);
+      if (!card) return;
+      e.preventDefault();
+      hide();
+      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      clearTimeout(t1);
+      clearTimeout(t2);
+      document.querySelectorAll(".card.flash").forEach((n) => n.classList.remove("flash"));
+      card.style.setProperty("--fl", accOf(card) || "#ff7a3d");
+      t1 = window.setTimeout(() => {
+        card.classList.add("flash");
+        t2 = window.setTimeout(() => card.classList.remove("flash"), 1400);
+      }, reduce ? 0 : 650);
+    };
+    const onResize = () => cache.clear();
+
+    wrap.addEventListener("click", onClick);
+    if (hover) {
+      wrap.addEventListener("pointermove", onMove, { passive: true });
+      wrap.addEventListener("pointerleave", hide);
+      window.addEventListener("scroll", hide, { passive: true });
+      window.addEventListener("resize", onResize);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      wrap.removeEventListener("click", onClick);
+      wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointerleave", hide);
+      window.removeEventListener("scroll", hide);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  return (
+    <div ref={box} className="mq-prev" aria-hidden="true">
+      <div className="mq-stage" />
+      <div className="mq-foot">
+        <span className="mq-kind" />
+        <b>Click to view ↓</b>
+      </div>
+    </div>
   );
 }
