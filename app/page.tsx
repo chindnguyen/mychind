@@ -38,6 +38,7 @@ const THEMES = [
 
 const X_URL = u("https://x.com/james_foxecom");
 const LINKEDIN_URL = u("https://www.linkedin.com/in/chi-nguyen-dinh/");
+const GITHUB_URL = u("https://github.com/chindnguyen");
 
 function MarqueeRun() {
   return (
@@ -104,6 +105,9 @@ export default function Home() {
             </a>
             <a className="pill card" href={X_URL} target="_blank" rel="noopener">
               <span>@james_foxecom</span><span className="arr">↗</span>
+            </a>
+            <a className="pill card" href={GITHUB_URL} target="_blank" rel="noopener">
+              <span>GitHub</span><span className="arr">↗</span>
             </a>
           </div>
         </header>
@@ -215,6 +219,9 @@ export default function Home() {
             </a>
             <a className="pill lg card" href={LINKEDIN_URL} target="_blank" rel="noopener">
               <span>LinkedIn · chi-nguyen-dinh</span><span className="arr">↗</span>
+            </a>
+            <a className="pill lg card" href={GITHUB_URL} target="_blank" rel="noopener">
+              <span>GitHub · chindnguyen</span><span className="arr">↗</span>
             </a>
           </div>
         </section>
