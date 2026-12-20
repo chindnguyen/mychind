@@ -68,6 +68,8 @@ a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
 .btn .arr { color: var(--acc); }
 .pill { gap: 8px; min-height: 48px; padding: 0 22px; font-size: 15px; }
 .pill .arr { opacity: 0.7; }
+.pill .ico { flex: none; opacity: 0.9; }
+.pill.lg .ico { width: 17px; height: 17px; }
 .pill.lg { min-height: 52px; padding: 0 24px; font-size: 16px; }
 
 /* card hover glow */
