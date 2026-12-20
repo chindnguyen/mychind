@@ -229,7 +229,7 @@ export default function Home() {
         <footer className="footer">
           <span>© 2026 Chi Nguyen Dinh</span>
           <a className="uline" href={u("https://github.com/chindnguyen/mychind")} target="_blank" rel="noopener">
-            Source on GitHub <span className="arr">↗</span>
+            Fork this <span className="arr">↗</span>
           </a>
         </footer>
       </div>
