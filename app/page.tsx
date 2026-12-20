@@ -93,7 +93,6 @@ export default function Home() {
 
         <header id="top" className="hero" data-anim="">
           <div className="eyebrow rise">
-            <span className="live-dot blink" />
             Building FoxEcom by day, dad of two in the evening. Product nerd, always.
           </div>
           <h1 className="h1">
