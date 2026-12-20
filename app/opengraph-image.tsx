@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export const alt =
-  "Hi, I'm James. I build products for Shopify merchants, families and AI developers. chind.app";
+  "Hey, I'm James. I build products for Shopify merchants, families and AI developers. chind.app";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -47,7 +47,7 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 600, lineHeight: 1.04, letterSpacing: "-0.04em" }}>
-          <div>Hi, I&apos;m James.</div>
+          <div>Hey, I&apos;m James.</div>
           <div style={{ color: DIM }}>I build products for</div>
           <div style={{ color: ACC, whiteSpace: "nowrap" }}>merchants, families &amp; AI devs.</div>
         </div>

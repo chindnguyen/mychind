@@ -40,11 +40,11 @@ const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Hi, I'm James 👋 — I build things for merchants, families & AI devs",
+  title: "Hey, I'm James 👋 — I build things for merchants, families & AI devs",
   description:
     "Chi Nguyen Dinh (James). Co-founder & Head of Product at FoxEcom — Shopify themes and apps used by 50,000+ merchants — and maker of small, careful apps.",
   openGraph: {
-    title: "Hi, I'm James — I build things for merchants, families & AI devs",
+    title: "Hey, I'm James — I build things for merchants, families & AI devs",
     description:
       "I build products for Shopify merchants, families and AI developers.",
     url: "/",

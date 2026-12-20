@@ -79,7 +79,7 @@ export default function Home() {
       <div className="navbar">
         <nav className="navin" aria-label="Main">
           <a href="#top" className="logo">
-            chind<span className="blink" style={{ color: "var(--acc)" }}>.</span>app
+            chind<span className="blink" style={{ color: "var(--acc)" }}>.</span>
           </a>
           <div className="nav-links">
             <a href="#work">Work</a>
@@ -97,7 +97,7 @@ export default function Home() {
             Building FoxEcom by day, dad of two in the evening. Product nerd, always.
           </div>
           <h1 className="h1">
-            <span className="line"><span className="lin" style={{ animationDelay: ".1s" }}>Hi, I&apos;m James.</span></span>
+            <span className="line"><span className="lin" style={{ animationDelay: ".1s" }}>Hey, I&apos;m James.</span></span>
             <span className="line grey"><span className="lin" style={{ animationDelay: ".22s" }}>I build products for</span></span>
             <span className="rot-line">
               <span className="lin" style={{ display: "block", animationDelay: ".34s" }}>
@@ -117,10 +117,10 @@ export default function Home() {
             <a className="btn card glow" href="#work">
               <span>See my work</span><span className="arr">→</span>
             </a>
-            <a className="pill card" href={X_URL} target="_blank" rel="noopener">
+            <a className="pill card social" href={X_URL} target="_blank" rel="noopener">
               <Icon name="x" label="X" /><span>@james_foxecom</span><span className="arr">↗</span>
             </a>
-            <a className="pill card" href={GITHUB_URL} target="_blank" rel="noopener">
+            <a className="pill card social" href={GITHUB_URL} target="_blank" rel="noopener">
               <Icon name="github" label="GitHub" /><span>chindnguyen</span><span className="arr">↗</span>
             </a>
           </div>
@@ -228,13 +228,13 @@ export default function Home() {
             Building something for merchants or makers? <span style={{ color: "var(--acc)" }}>Let&apos;s talk.</span>
           </h2>
           <div className="ctas" style={{ paddingTop: 0 }}>
-            <a className="pill lg card" href={X_URL} target="_blank" rel="noopener">
+            <a className="pill lg card social" href={X_URL} target="_blank" rel="noopener">
               <Icon name="x" label="X" /><span>@james_foxecom</span><span className="arr">↗</span>
             </a>
-            <a className="pill lg card" href={LINKEDIN_URL} target="_blank" rel="noopener">
+            <a className="pill lg card social" href={LINKEDIN_URL} target="_blank" rel="noopener">
               <Icon name="linkedin" label="LinkedIn" /><span>chi-nguyen-dinh</span><span className="arr">↗</span>
             </a>
-            <a className="pill lg card" href={GITHUB_URL} target="_blank" rel="noopener">
+            <a className="pill lg card social" href={GITHUB_URL} target="_blank" rel="noopener">
               <Icon name="github" label="GitHub" /><span>chindnguyen</span><span className="arr">↗</span>
             </a>
           </div>
